@@ -11,6 +11,7 @@
 | `RuoYi-Vue/clockcenter/` | Spring Boot | **自研业务模块**：设备管理、指令动作、MQTT 规格定义 |
 | `fronted/` | Vue 3 · Vite · Element Plus | 管理端前端（`npm run dev` 开发，`build:prod` 打包） |
 | `tools/` | Python | `license_tool.py` + PyInstaller spec，授权码生成工具 |
+| `firmware/TandR-lcd-box/` | Keil C51（8051） | 设备端固件：温湿度采集、时钟、Modbus/JSON 上报、数码管与点阵显示 |
 | `deploy/` | SQL | `ry-vue_20260901.sql`，数据库结构与基础数据导出 |
 | `device-app/` | — | 仅含 IDE 配置，暂空 |
 
@@ -71,7 +72,26 @@ npm run dev
   调整 `SecurityConfig`、`GlobalExceptionHandler`、`SysUser`、`mybatis-config.xml` 及各 `pom.xml`。
 - 上游的完整 Git 历史未纳入本仓库；需要对比上游时重新 clone 上述地址即可。
 
-## 五、不纳入版本库的内容
+## 五、设备端固件（`firmware/TandR-lcd-box/`）
+
+液晶温湿度采集盒的下位机工程，原目录 `调屏和项目\液晶app温湿度采集盒\dev_V1.0`。
+
+| 项 | 说明 |
+|---|---|
+| 工程文件 | `TandR.uvproj`（Keil uVision C51），`TandR.uvopt` 为工程选项 |
+| 芯片 | STC12C5A60S2，24 MHz（Keil 工程 Device 仍沿用 AT89C51 模板，以实际芯片为准） |
+| 感知 | DS18B20 温度、DHT21 温湿度、清源卡 / 水分（`QY.c`、`Moisture content.c`） |
+| 时钟 | DS1302（`DS1302.c`） |
+| 显示 | 数码管（`SMG.c`）、3.75 点阵（`Led3.75.c`）、点阵驱动（`Dot_matrix_display.c`） |
+| 通讯 | `Modbus.c` / `ModbusRTU.c` 从站应答，`json.c` 组包，`IR.c` 红外 |
+| 按键 | `Key_Scan.c` |
+| 编译 | 用 Keil 打开 `TandR.uvproj` 直接 Build；产物 `TandR.hex` |
+| 文档 | `说明书/说明书.doc` |
+
+> 编译产物（`.obj` `.lst` `.M51` `.plg` `.uvgui.*` 等）已由 `.gitignore` 排除。
+> `Header File/json.h` 里有硬编码的 `SENSOR_SECRET`（上报签名用），私有用可，**若要公开仓库需先剥离**。
+
+## 六、不纳入版本库的内容
 
 `.gitignore` 已排除，克隆后需自行生成：
 

@@ -36,6 +36,20 @@ logs/
 .workbuddy/
 device-app/
 
+# ============ Keil C51 构建产物（firmware/） ============
+*.obj
+*.lst
+*.o
+*.M51
+*.plg
+*.build_log.htm
+*.uvgui.*
+*.lnp
+*.view
+*.wyz
+*.__i
+*.bak
+
 # ============ 授权文件（不公开） ============
 license.key
 *.key
