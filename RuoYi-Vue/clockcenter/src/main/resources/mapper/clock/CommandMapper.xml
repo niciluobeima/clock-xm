@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.clock.mapper.CommandMapper">
+
+    <sql id="cols">id, command_id, device_id, action, params_json, status, error_code, ack_message, timeout_seconds, created_at, delivered_at, acked_at</sql>
+
+    <select id="selectByCommandId" parameterType="String" resultType="Command">
+        select <include refid="cols"/> from command where command_id = #{commandId} limit 1
+    </select>
+
+    <select id="selectList" resultType="Command">
+        select <include refid="cols"/> from command
+        <where>
+            <if test="deviceId != null and deviceId != ''">and device_id = #{deviceId}</if>
+            <if test="status != null and status != ''">and status = #{status}</if>
+        </where>
+        order by created_at desc
+        limit #{limit}
+    </select>
+
+    <select id="selectPendingByDevice" parameterType="String" resultType="Command">
+        select <include refid="cols"/> from command
+        where device_id = #{deviceId} and status = 'pending'
+        order by created_at
+    </select>
+
+    <select id="selectExpired" parameterType="Date" resultType="Command">
+        select <include refid="cols"/> from command
+        where status in ('pending', 'delivered')
+          and date_add(created_at, interval timeout_seconds second) &lt; #{now}
+    </select>
+
+    <insert id="insert" parameterType="Command" useGeneratedKeys="true" keyProperty="id">
+        insert into command (command_id, device_id, action, params_json, status, error_code, ack_message, timeout_seconds, created_at, delivered_at, acked_at)
+        values (#{commandId}, #{deviceId}, #{action}, #{paramsJson}, #{status}, #{errorCode}, #{ackMessage}, #{timeoutSeconds}, #{createdAt}, #{deliveredAt}, #{ackedAt})
+    </insert>
+
+    <update id="updateDelivered">
+        update command set status = 'delivered', delivered_at = #{deliveredAt} where command_id = #{commandId}
+    </update>
+
+    <update id="updateAck" parameterType="Command">
+        update command set status = #{status}, error_code = #{errorCode}, ack_message = #{ackMessage}, acked_at = #{ackedAt}
+        where command_id = #{commandId}
+    </update>
+
+    <update id="updateTimeout" parameterType="Command">
+        update command set status = 'timeout', error_code = #{errorCode}, ack_message = #{ackMessage}
+        where command_id = #{commandId}
+    </update>
+
+    <delete id="deleteByCommandId" parameterType="String">
+        delete from command where command_id = #{commandId}
+    </delete>
+
+    <delete id="deleteAll">
+        delete from command
+    </delete>
+
+    <select id="count" resultType="int">
+        select count(1) from command
+    </select>
+
+    <select id="countByStatus" parameterType="String" resultType="int">
+        select count(1) from command where status = #{status}
+    </select>
+
+</mapper>

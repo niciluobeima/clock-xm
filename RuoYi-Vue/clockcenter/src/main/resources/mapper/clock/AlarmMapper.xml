@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.clock.mapper.AlarmMapper">
+
+    <sql id="cols">id, alarm_id, device_id, type, level, message, status, created_at</sql>
+
+    <select id="selectByAlarmId" parameterType="String" resultType="Alarm">
+        select <include refid="cols"/> from alarm where alarm_id = #{alarmId} limit 1
+    </select>
+
+    <select id="selectList" resultType="Alarm">
+        select <include refid="cols"/> from alarm
+        <where>
+            <if test="deviceId != null and deviceId != ''">and device_id = #{deviceId}</if>
+            <if test="status != null">and status = #{status}</if>
+        </where>
+        order by created_at desc
+        limit #{limit}
+    </select>
+
+    <insert id="insert" parameterType="Alarm" useGeneratedKeys="true" keyProperty="id">
+        insert into alarm (alarm_id, device_id, type, level, message, status, created_at)
+        values (#{alarmId}, #{deviceId}, #{type}, #{level}, #{message}, #{status}, #{createdAt})
+    </insert>
+
+    <update id="updateStatus">
+        update alarm set status = #{status} where alarm_id = #{alarmId}
+    </update>
+
+    <delete id="deleteByAlarmId" parameterType="String">
+        delete from alarm where alarm_id = #{alarmId}
+    </delete>
+
+    <delete id="deleteAll">
+        delete from alarm
+    </delete>
+
+    <select id="count" resultType="int">
+        select count(1) from alarm
+    </select>
+
+    <select id="countUnhandled" resultType="int">
+        select count(1) from alarm where status = 0
+    </select>
+
+</mapper>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.clock.mapper.PlaylistItemMapper">
+
+    <resultMap type="com.ruoyi.clock.domain.PlaylistItem" id="PlaylistItemResult">
+        <id property="id" column="id"/>
+        <result property="itemId" column="item_id"/>
+        <result property="playlistId" column="playlist_id"/>
+        <result property="templateId" column="template_id"/>
+        <result property="dayOfWeek" column="day_of_week"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+    </resultMap>
+
+    <sql id="selectPlaylistItemVo">
+        select id, item_id, playlist_id, template_id, day_of_week, start_time, end_time from playlist_item
+    </sql>
+
+    <select id="selectByPlaylistId" parameterType="String" resultMap="PlaylistItemResult">
+        <include refid="selectPlaylistItemVo"/> where playlist_id = #{playlistId} order by day_of_week, start_time
+    </select>
+
+    <select id="selectByPlaylistIds" resultMap="PlaylistItemResult">
+        <include refid="selectPlaylistItemVo"/>
+        where playlist_id in
+        <foreach collection="ids" item="pid" open="(" separator="," close=")">
+            #{pid}
+        </foreach>
+        order by playlist_id, day_of_week, start_time
+    </select>
+
+    <insert id="insert" parameterType="com.ruoyi.clock.domain.PlaylistItem">
+        insert into playlist_item (item_id, playlist_id, template_id, day_of_week, start_time, end_time)
+        values (#{itemId}, #{playlistId}, #{templateId}, #{dayOfWeek}, #{startTime}, #{endTime})
+    </insert>
+
+    <delete id="deleteByPlaylistId" parameterType="String">
+        delete from playlist_item where playlist_id = #{playlistId}
+    </delete>
+
+</mapper>

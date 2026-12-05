@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.clock.mapper.ClockTemplateMapper">
+
+    <sql id="cols">id, template_id, template_name, layout_json, version, status, remark, created_at, updated_at</sql>
+
+    <select id="selectByTemplateId" parameterType="String" resultType="ClockTemplate">
+        select <include refid="cols"/> from clock_template where template_id = #{templateId} limit 1
+    </select>
+
+    <select id="selectAll" resultType="ClockTemplate">
+        select <include refid="cols"/> from clock_template order by created_at desc
+    </select>
+
+    <select id="count" resultType="int">
+        select count(1) from clock_template
+    </select>
+
+    <select id="existsByTemplateId" parameterType="String" resultType="int">
+        select count(1) from clock_template where template_id = #{templateId} and status = 1
+    </select>
+
+    <select id="existsByName" resultType="int">
+        select count(1) from clock_template where template_name = #{name}
+        <if test="excludeTemplateId != null and excludeTemplateId != ''">and template_id != #{excludeTemplateId}</if>
+    </select>
+
+    <insert id="insert" parameterType="ClockTemplate" useGeneratedKeys="true" keyProperty="id">
+        insert into clock_template (template_id, template_name, layout_json, version, status, remark, created_at, updated_at)
+        values (#{templateId}, #{templateName}, #{layoutJson}, #{version}, #{status}, #{remark}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="update" parameterType="ClockTemplate">
+        update clock_template
+        <set>
+            <if test="templateName != null">template_name = #{templateName},</if>
+            <if test="layoutJson != null">layout_json = #{layoutJson},</if>
+            <if test="version != null">version = #{version},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            updated_at = #{updatedAt}
+        </set>
+        where template_id = #{templateId}
+    </update>
+
+    <delete id="deleteByTemplateId" parameterType="String">
+        delete from clock_template where template_id = #{templateId}
+    </delete>
+
+</mapper>

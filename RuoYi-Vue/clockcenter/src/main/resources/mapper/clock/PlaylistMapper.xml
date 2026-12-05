@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.clock.mapper.PlaylistMapper">
+
+    <resultMap type="com.ruoyi.clock.domain.Playlist" id="PlaylistResult">
+        <id property="id" column="id"/>
+        <result property="playlistId" column="playlist_id"/>
+        <result property="name" column="name"/>
+        <result property="deviceId" column="device_id"/>
+        <result property="enabled" column="enabled"/>
+        <result property="lastTemplateId" column="last_template_id"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <sql id="selectPlaylistVo">
+        select id, playlist_id, name, device_id, enabled, last_template_id, created_at from playlist
+    </sql>
+
+    <select id="selectAll" resultMap="PlaylistResult">
+        <include refid="selectPlaylistVo"/> order by id
+    </select>
+
+    <select id="selectEnabled" resultMap="PlaylistResult">
+        <include refid="selectPlaylistVo"/> where enabled = 1 order by id
+    </select>
+
+    <select id="selectByPlaylistId" parameterType="String" resultMap="PlaylistResult">
+        <include refid="selectPlaylistVo"/> where playlist_id = #{playlistId}
+    </select>
+
+    <select id="existsByDeviceId" parameterType="String" resultType="int">
+        select count(1) from playlist where device_id = #{deviceId}
+    </select>
+
+    <insert id="insert" parameterType="com.ruoyi.clock.domain.Playlist">
+        insert into playlist (playlist_id, name, device_id, enabled, last_template_id, created_at)
+        values (#{playlistId}, #{name}, #{deviceId}, #{enabled}, #{lastTemplateId}, #{createdAt})
+    </insert>
+
+    <update id="update" parameterType="com.ruoyi.clock.domain.Playlist">
+        update playlist
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="deviceId != null">device_id = #{deviceId},</if>
+            <if test="enabled != null">enabled = #{enabled},</if>
+            <if test="lastTemplateId != null">last_template_id = #{lastTemplateId},</if>
+        </set>
+        where playlist_id = #{playlistId}
+    </update>
+
+    <update id="updateEnabled">
+        update playlist set enabled = #{enabled} where playlist_id = #{playlistId}
+    </update>
+
+    <update id="updateLastTemplate">
+        update playlist set last_template_id = #{templateId} where playlist_id = #{playlistId}
+    </update>
+
+    <delete id="deleteByPlaylistId" parameterType="String">
+        delete from playlist where playlist_id = #{playlistId}
+    </delete>
+
+</mapper>

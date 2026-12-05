@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.clock.mapper.DeviceMapper">
+
+    <sql id="cols">id, device_id, device_name, device_type, region, group_id, sensor_id, device_secret, device_secret_plain, online, current_template_id, prev_template_id, brightness, brightness_mode, display_mode, display_content, power_state, last_heartbeat, status, remark, created_at, updated_at</sql>
+
+    <select id="selectByDeviceId" parameterType="String" resultType="Device">
+        select <include refid="cols"/> from device where device_id = #{deviceId} limit 1
+    </select>
+
+    <select id="selectList" resultType="Device">
+        select <include refid="cols"/> from device
+        <where>
+            <if test="type != null and type != ''">and device_type = #{type}</if>
+            <if test="region != null and region != ''">and region = #{region}</if>
+            <if test="online != null">and online = #{online}</if>
+        </where>
+        order by device_id
+    </select>
+
+    <select id="selectByGroupId" parameterType="String" resultType="Device">
+        select <include refid="cols"/> from device where group_id = #{groupId} order by device_id
+    </select>
+
+    <select id="selectIdsByPrefix" parameterType="String" resultType="String">
+        select device_id from device where device_id like concat(#{prefix}, '%')
+    </select>
+
+    <select id="selectByStatus" parameterType="Integer" resultType="Device">
+        select <include refid="cols"/> from device where status = #{status}
+    </select>
+
+    <select id="selectByStatusAndPrevNotNull" parameterType="Integer" resultType="Device">
+        select <include refid="cols"/> from device where status = #{status} and prev_template_id is not null
+    </select>
+
+    <select id="selectOnlineExpired" parameterType="Date" resultType="Device">
+        select <include refid="cols"/> from device
+        where online = 1 and last_heartbeat is not null and last_heartbeat &lt; #{cutoff}
+    </select>
+
+    <insert id="insert" parameterType="Device" useGeneratedKeys="true" keyProperty="id">
+        insert into device (device_id, device_name, device_type, region, device_secret, device_secret_plain, online, current_template_id, prev_template_id, last_heartbeat, status, remark, created_at, updated_at)
+        values (#{deviceId}, #{deviceName}, #{deviceType}, #{region}, #{deviceSecret}, #{deviceSecretPlain}, #{online}, #{currentTemplateId}, #{prevTemplateId}, #{lastHeartbeat}, #{status}, #{remark}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="update" parameterType="Device">
+        update device
+        <set>
+            <if test="deviceName != null">device_name = #{deviceName},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="status != null">status = #{status},</if>
+            updated_at = #{updatedAt}
+        </set>
+        where device_id = #{deviceId}
+    </update>
+
+    <update id="updateHeartbeat">
+        update device set online = 1, last_heartbeat = #{now}, updated_at = #{now}
+        <if test="displayMode != null">, display_mode = #{displayMode}</if>
+        <if test="displayContent != null">, display_content = #{displayContent}</if>
+        where device_id = #{deviceId}
+    </update>
+
+    <update id="updateSecret">
+        update device set device_secret = #{deviceSecret}, device_secret_plain = #{plainSecret}, updated_at = #{now} where device_id = #{deviceId}
+    </update>
+
+    <update id="updateOnline">
+        update device set online = #{online}, updated_at = #{now} where device_id = #{deviceId}
+    </update>
+
+    <update id="updateCurrentTemplate">
+        update device set current_template_id = #{templateId}, updated_at = #{now} where device_id = #{deviceId}
+    </update>
+
+    <update id="updateBrightness">
+        update device set brightness = #{brightness}, brightness_mode = #{mode}, updated_at = #{now} where device_id = #{deviceId}
+    </update>
+
+    <update id="updatePowerState">
+        update device set power_state = #{powerState}, updated_at = #{now} where device_id = #{deviceId}
+    </update>
+
+    <update id="updatePrevTemplate">
+        update device set prev_template_id = #{prevTemplateId} where device_id = #{deviceId}
+    </update>
+
+    <update id="updateGroup">
+        update device set group_id = #{groupId} where device_id = #{deviceId}
+    </update>
+
+    <update id="updateSensor">
+        update device set sensor_id = #{sensorId} where device_id = #{deviceId}
+    </update>
+
+    <update id="clearGroupByGroupId">
+        update device set group_id = null where group_id = #{groupId}
+    </update>
+
+    <select id="countByGroupId" resultType="int">
+        select count(1) from device where group_id = #{groupId}
+    </select>
+
+    <delete id="deleteByDeviceId" parameterType="String">
+        delete from device where device_id = #{deviceId}
+    </delete>
+
+    <select id="countByTemplateId" resultType="int">
+        select count(1) from device where current_template_id = #{templateId} or prev_template_id = #{templateId}
+    </select>
+
+    <select id="count" resultType="int">
+        select count(1) from device
+    </select>
+
+    <select id="countOnline" resultType="int">
+        select count(1) from device where online = 1
+    </select>
+
+</mapper>

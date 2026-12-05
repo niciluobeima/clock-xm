@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.clock.mapper.SensorMapper">
+
+    <sql id="cols">id, sensor_id, sensor_name, sensor_secret, temp, humidity, last_report_time, status, remark, created_at</sql>
+
+    <select id="selectList" resultType="Sensor">
+        select <include refid="cols"/> from sensor
+        <where>
+            <if test="sensorName != null and sensorName != ''">
+                and sensor_name like concat('%', #{sensorName}, '%')
+            </if>
+        </where>
+        order by id asc
+    </select>
+
+    <select id="selectBySensorId" resultType="Sensor">
+        select <include refid="cols"/> from sensor where sensor_id = #{sensorId}
+    </select>
+
+    <insert id="insert" parameterType="Sensor">
+        insert into sensor (sensor_id, sensor_name, sensor_secret, temp, humidity, last_report_time, status, remark, created_at)
+        values (#{sensorId}, #{sensorName}, #{sensorSecret}, #{temp}, #{humidity}, #{lastReportTime}, #{status}, #{remark}, #{createdAt})
+    </insert>
+
+    <update id="update" parameterType="Sensor">
+        update sensor
+        <set>
+            <if test="sensorName != null">sensor_name = #{sensorName},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </set>
+        where sensor_id = #{sensorId}
+    </update>
+
+    <update id="updateReading">
+        update sensor set temp = #{temp}, humidity = #{humidity}, last_report_time = #{now} where sensor_id = #{sensorId}
+    </update>
+
+    <insert id="insertReading">
+        insert into sensor_reading (sensor_id, temp, humidity, report_time)
+        values (#{sensorId}, #{temp}, #{humidity}, #{now})
+    </insert>
+
+    <delete id="deleteReadingOlderThan">
+        delete from sensor_reading where report_time &lt; #{time}
+    </delete>
+
+    <delete id="deleteByIds">
+        delete from sensor where sensor_id in
+        <foreach collection="array" item="sid" open="(" separator="," close=")">#{sid}</foreach>
+    </delete>
+
+</mapper>

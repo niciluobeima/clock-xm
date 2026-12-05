@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.clock.mapper.MaterialMapper">
+
+    <sql id="cols">id, material_id, name, type, url, remark, created_at</sql>
+
+    <select id="selectList" resultType="Material">
+        select <include refid="cols"/> from material
+        <where>
+            <if test="type != null and type != ''">and type = #{type}</if>
+        </where>
+        order by created_at desc
+    </select>
+
+    <select id="count" resultType="int">
+        select count(1) from material
+    </select>
+
+    <insert id="insert" parameterType="Material" useGeneratedKeys="true" keyProperty="id">
+        insert into material (material_id, name, type, url, remark, created_at)
+        values (#{materialId}, #{name}, #{type}, #{url}, #{remark}, #{createdAt})
+    </insert>
+
+    <delete id="deleteByMaterialId" parameterType="String">
+        delete from material where material_id = #{materialId}
+    </delete>
+
+</mapper>

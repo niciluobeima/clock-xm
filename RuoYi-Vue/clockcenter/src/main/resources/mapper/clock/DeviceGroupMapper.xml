@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.clock.mapper.DeviceGroupMapper">
+
+    <sql id="cols">id, group_id, group_name, remark, created_at</sql>
+
+    <select id="selectList" resultType="DeviceGroup">
+        select g.id, g.group_id, g.group_name, g.remark, g.created_at,
+               count(d.id) as device_count,
+               sum(case when d.online = 1 then 1 else 0 end) as online_count
+        from device_group g
+        left join device d on d.group_id = g.group_id
+        group by g.id, g.group_id, g.group_name, g.remark, g.created_at
+        order by g.created_at
+    </select>
+
+    <select id="selectByGroupId" parameterType="String" resultType="DeviceGroup">
+        select <include refid="cols"/> from device_group where group_id = #{groupId} limit 1
+    </select>
+
+    <select id="existsByName" resultType="int">
+        select count(1) from device_group
+        where group_name = #{groupName}
+        <if test="excludeGroupId != null and excludeGroupId != ''">and group_id != #{excludeGroupId}</if>
+    </select>
+
+    <insert id="insert" parameterType="DeviceGroup" useGeneratedKeys="true" keyProperty="id">
+        insert into device_group (group_id, group_name, remark, created_at)
+        values (#{groupId}, #{groupName}, #{remark}, #{createdAt})
+    </insert>
+
+    <update id="update" parameterType="DeviceGroup">
+        update device_group
+        <set>
+            <if test="groupName != null and groupName != ''">group_name = #{groupName},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </set>
+        where group_id = #{groupId}
+    </update>
+
+    <delete id="deleteByGroupId" parameterType="String">
+        delete from device_group where group_id = #{groupId}
+    </delete>
+
+</mapper>

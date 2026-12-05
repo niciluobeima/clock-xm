@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.clock.mapper.SceneMapper">
+
+    <sql id="cols">id, scene_id, scene_name, template_id, status, remark, created_at, updated_at</sql>
+
+    <select id="selectBySceneId" parameterType="String" resultType="Scene">
+        select <include refid="cols"/> from scene where scene_id = #{sceneId} limit 1
+    </select>
+
+    <select id="selectAll" resultType="Scene">
+        select <include refid="cols"/> from scene order by created_at desc
+    </select>
+
+    <select id="count" resultType="int">
+        select count(1) from scene
+    </select>
+
+    <insert id="insert" parameterType="Scene" useGeneratedKeys="true" keyProperty="id">
+        insert into scene (scene_id, scene_name, template_id, status, remark, created_at, updated_at)
+        values (#{sceneId}, #{sceneName}, #{templateId}, #{status}, #{remark}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="update" parameterType="Scene">
+        update scene
+        <set>
+            <if test="sceneName != null">scene_name = #{sceneName},</if>
+            <if test="templateId != null">template_id = #{templateId},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            updated_at = #{updatedAt}
+        </set>
+        where scene_id = #{sceneId}
+    </update>
+
+    <delete id="deleteBySceneId" parameterType="String">
+        delete from scene where scene_id = #{sceneId}
+    </delete>
+
+    <select id="selectDevicesBySceneId" parameterType="String" resultType="SceneDevice">
+        select id, scene_id, device_id, template_id, created_at from scene_device where scene_id = #{sceneId} order by id
+    </select>
+
+    <insert id="insertDevice" parameterType="SceneDevice">
+        insert into scene_device (scene_id, device_id, template_id)
+        values (#{sceneId}, #{deviceId}, #{templateId})
+    </insert>
+
+    <delete id="deleteDevicesBySceneId" parameterType="String">
+        delete from scene_device where scene_id = #{sceneId}
+    </delete>
+
+</mapper>

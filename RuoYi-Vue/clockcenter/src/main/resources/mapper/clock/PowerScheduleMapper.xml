@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.clock.mapper.PowerScheduleMapper">
+
+    <select id="selectByDeviceId" parameterType="String" resultType="PowerSchedule">
+        select id, device_id, day_of_week, power_on_time, power_off_time, created_at, updated_at
+        from power_schedule where device_id = #{deviceId} order by day_of_week
+    </select>
+
+    <select id="selectByDayOfWeek" resultType="PowerSchedule">
+        select id, device_id, day_of_week, power_on_time, power_off_time, created_at, updated_at
+        from power_schedule where day_of_week = #{dayOfWeek}
+    </select>
+
+    <insert id="insert" parameterType="PowerSchedule" useGeneratedKeys="true" keyProperty="id">
+        insert into power_schedule (device_id, day_of_week, power_on_time, power_off_time, created_at, updated_at)
+        values (#{deviceId}, #{dayOfWeek}, #{powerOnTime}, #{powerOffTime}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="update" parameterType="PowerSchedule">
+        update power_schedule set power_on_time = #{powerOnTime}, power_off_time = #{powerOffTime}, updated_at = #{updatedAt}
+        where device_id = #{deviceId} and day_of_week = #{dayOfWeek}
+    </update>
+
+    <delete id="deleteByDeviceId" parameterType="String">
+        delete from power_schedule where device_id = #{deviceId}
+    </delete>
+
+</mapper>

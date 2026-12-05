@@ -1,0 +1,46 @@
+# ============ Java / Maven ============
+target/
+*.class
+*.jar
+*.war
+RuoYi-Vue/bin/
+
+# ============ Node / 前端 ============
+node_modules/
+dist/
+.vite/
+npm-debug.log*
+yarn-error.log*
+
+# ============ Python 打包产物（tools/license_tool） ============
+tools/build/
+tools/dist/
+*.pkg
+__pycache__/
+*.pyc
+
+# ============ IDE ============
+.idea/
+*.iml
+.vscode/
+*.ipr
+*.iws
+*.suo
+*.user
+
+# ============ 日志 ============
+*.log
+logs/
+
+# ============ 工具/临时目录 ============
+.workbuddy/
+device-app/
+
+# ============ 授权文件（不公开） ============
+license.key
+*.key
+
+# ============ 系统 ============
+Thumbs.db
+desktop.ini
+.DS_Store

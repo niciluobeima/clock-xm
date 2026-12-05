@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.clock.mapper.UpgradeTaskMapper">
+
+    <sql id="cols">id, task_id, firmware_id, device_id, status, created_at, finished_at, message</sql>
+
+    <select id="selectList" resultType="UpgradeTask">
+        select <include refid="cols"/> from upgrade_task
+        <where>
+            <if test="deviceId != null and deviceId != ''">and device_id = #{deviceId}</if>
+        </where>
+        order by created_at desc
+    </select>
+
+    <select id="selectByTaskId" parameterType="String" resultType="UpgradeTask">
+        select <include refid="cols"/> from upgrade_task where task_id = #{taskId}
+    </select>
+
+    <select id="selectPendingByDeviceId" parameterType="String" resultType="UpgradeTask">
+        select <include refid="cols"/> from upgrade_task
+        where device_id = #{deviceId} and status = 'pending'
+        order by created_at asc
+    </select>
+
+    <insert id="insert" parameterType="UpgradeTask" useGeneratedKeys="true" keyProperty="id">
+        insert into upgrade_task (task_id, firmware_id, device_id, status, created_at, finished_at)
+        values (#{taskId}, #{firmwareId}, #{deviceId}, #{status}, #{createdAt}, #{finishedAt})
+    </insert>
+
+    <update id="updateStatus">
+        update upgrade_task set status = #{status}, message = #{message}, finished_at = #{now} where task_id = #{taskId}
+    </update>
+
+    <delete id="deleteByTaskId" parameterType="String">
+        delete from upgrade_task where task_id = #{taskId}
+    </delete>
+
+</mapper>
